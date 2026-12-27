@@ -1,0 +1,74 @@
+name: Build LzShade Android APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install web dependencies
+        run: npm install --legacy-peer-deps
+
+      - name: Build LzShade web bundle
+        run: npm run build
+
+      - name: Create Android project with Capacitor
+        run: |
+          npm install --no-save @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 --legacy-peer-deps
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
+          npx cap sync android
+
+      - name: Apply LzShade launcher icons
+        run: |
+          if [ -f "public/pwa-512x512.png" ]; then
+            for dir in android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi; do
+              if [ -d "$dir" ]; then
+                cp public/pwa-512x512.png "$dir/ic_launcher.png"
+                cp public/pwa-512x512.png "$dir/ic_launcher_round.png"
+                cp public/pwa-maskable-512x512.png "$dir/ic_launcher_foreground.png" 2>/dev/null || cp public/pwa-512x512.png "$dir/ic_launcher_foreground.png"
+              fi
+            done
+          fi
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+
+      - name: Rename APK output
+        run: |
+          mkdir -p apk-out
+          cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/LzShade.apk
+
+      - name: Upload LzShade APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LzShade-APK
+          path: apk-out/LzShade.apk
+          retention-days: 30

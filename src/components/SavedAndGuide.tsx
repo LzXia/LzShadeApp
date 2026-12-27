@@ -9,6 +9,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import {SavedDesign} from '../types/panel';
+import {PWAInstallButton} from './PWAInstallButton';
 
 interface SavedAndGuideProps {
   savedDesigns: SavedDesign[];
@@ -68,6 +69,7 @@ export function SavedAndGuide({
             <span className="truncate">Descargar PNG</span>
           </button>
         </div>
+        <PWAInstallButton fullWidth />
       </section>
 
       {/* Save Current Design */}

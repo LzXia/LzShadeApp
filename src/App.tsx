@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import {BackgroundEditor} from './components/BackgroundEditor';
 import {ButtonsEditor} from './components/ButtonsEditor';
+import {PWAInstallButton} from './components/PWAInstallButton';
 import {QuickPanelPreview} from './components/QuickPanelPreview';
 import {SavedAndGuide} from './components/SavedAndGuide';
 import {StyleEditor} from './components/StyleEditor';
@@ -631,6 +632,9 @@ export default function App() {
                 <ImageIcon className="w-4 h-4" />
                 <span>Cambiar fondo del panel</span>
               </button>
+              <div className="w-full max-w-[390px]">
+                <PWAInstallButton fullWidth />
+              </div>
             </div>
           ) : (
             <div className="rounded-3xl border border-zinc-200/80 dark:border-zinc-800/80 bg-white/85 dark:bg-zinc-950/78 backdrop-blur-xl p-4 sm:p-5 shadow-xl space-y-4">
