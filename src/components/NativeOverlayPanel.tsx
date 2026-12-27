@@ -4,7 +4,6 @@ import {
   Layers,
   Play,
   RefreshCw,
-  ShieldCheck,
   Sliders,
   Square,
   VolumeX,
@@ -124,7 +123,7 @@ export function NativeOverlayPanel({
           </h3>
         </div>
         <p className="text-xs leading-relaxed text-zinc-600 dark:text-zinc-400">
-          El APK de <strong>LzShade</strong> incluye los servicios nativos de <strong>Mostrar sobre otras apps</strong> y <strong>Accesibilidad</strong> para aparecer en Ajustes de Android y abrirse deslizando desde arriba. Aquí en el navegador solo ves la vista previa.
+          El APK de <strong>LzShade</strong> incluye el servicio nativo de <strong>Mostrar sobre otras apps</strong> (sin accesibilidad restringida para evitar bloqueos al instalar) para abrir tu panel deslizando desde arriba. Aquí en el navegador solo ves la vista previa.
         </p>
       </section>
     );
@@ -213,31 +212,13 @@ export function NativeOverlayPanel({
 
         <button
           type="button"
-          onClick={() => getNativePlugin()?.openAccessibilitySettings()}
-          className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-left"
-        >
-          <span className="flex items-center gap-2 min-w-0">
-            <ShieldCheck className="w-4 h-4 text-blue-500 shrink-0" />
-            <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
-              2. Servicio de accesibilidad
-            </span>
-          </span>
-          {status.accessibility ? (
-            <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-          ) : (
-            <span className="text-[11px] font-semibold text-red-500 shrink-0">Activar</span>
-          )}
-        </button>
-
-        <button
-          type="button"
           onClick={() => getNativePlugin()?.requestWriteSettingsPermission()}
           className="w-full flex items-center justify-between gap-2 p-2.5 rounded-xl bg-white dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 text-left"
         >
           <span className="flex items-center gap-2 min-w-0">
             <Sliders className="w-4 h-4 text-amber-500 shrink-0" />
             <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
-              3. Brillo y rotación real
+              2. Brillo y rotación real
             </span>
           </span>
           {status.writeSettings ? (
@@ -255,7 +236,7 @@ export function NativeOverlayPanel({
           <span className="flex items-center gap-2 min-w-0">
             <VolumeX className="w-4 h-4 text-purple-500 shrink-0" />
             <span className="text-xs font-medium text-zinc-900 dark:text-zinc-100 truncate">
-              4. Silencio / No Molestar
+              3. Silencio / No Molestar
             </span>
           </span>
           {status.dnd ? (

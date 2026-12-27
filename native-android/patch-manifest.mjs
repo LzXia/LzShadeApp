@@ -38,7 +38,7 @@ if (!xml.includes('android.hardware.camera.flash')) {
   );
 }
 
-const servicesBlock = `
+const serviceBlock = `
         <service
             android:name=".LzShadeOverlayService"
             android:enabled="true"
@@ -48,24 +48,11 @@ const servicesBlock = `
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Custom quick panel overlay triggered by top swipe gesture" />
         </service>
-
-        <service
-            android:name=".LzShadeAccessibilityService"
-            android:exported="true"
-            android:label="LzShade"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/lzshade_accessibility_service" />
-        </service>
 `;
 
 if (!xml.includes('android:name=".LzShadeOverlayService"')) {
-  xml = xml.replace('</application>', `${servicesBlock}    </application>`);
+  xml = xml.replace('</application>', `${serviceBlock}    </application>`);
 }
 
 fs.writeFileSync(manifestPath, xml, 'utf8');
-console.log('Successfully patched AndroidManifest.xml with LzShade overlay & accessibility services.');
+console.log('Successfully patched AndroidManifest.xml with LzShadeOverlayService.');

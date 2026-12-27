@@ -57,14 +57,14 @@ jobs:
           fi
           npx cap sync android
 
-      - name: Inject LzShade native overlay & accessibility services
+      - name: Inject LzShade native overlay service
         run: |
-          mkdir -p android/app/src/main/java/com/lzshade/app
-          mkdir -p android/app/src/main/res/xml
-          mkdir -p android/app/src/main/res/values
-          cp native-android/java/com/lzshade/app/*.java android/app/src/main/java/com/lzshade/app/
-          cp native-android/res/xml/*.xml android/app/src/main/res/xml/
-          cp native-android/res/values/*.xml android/app/src/main/res/values/
+          mkdir -p android/app/src/main/java/com/lzshade/panel
+          rm -rf android/app/src/main/java/com/lzshade/app
+          cp native-android/java/com/lzshade/app/LzShadePrefs.java android/app/src/main/java/com/lzshade/panel/
+          cp native-android/java/com/lzshade/app/LzShadeOverlayService.java android/app/src/main/java/com/lzshade/panel/
+          cp native-android/java/com/lzshade/app/LzShadePlugin.java android/app/src/main/java/com/lzshade/panel/
+          cp native-android/java/com/lzshade/app/MainActivity.java android/app/src/main/java/com/lzshade/panel/
           node native-android/patch-manifest.mjs android/app/src/main/AndroidManifest.xml
 
       - name: Apply LzShade launcher icons
@@ -89,10 +89,15 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
 
-      - name: Package APK output
+      - name: Package & verify APK output
         run: |
           mkdir -p apk-out
           cp android/app/build/outputs/apk/debug/app-debug.apk apk-out/LzShade.apk
+          ls -lh apk-out/LzShade.apk
+          APKSIGNER=$(find "$ANDROID_HOME/build-tools" -name apksigner 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose apk-out/LzShade.apk
+          fi
 
       - name: Upload LzShade APK artifact
         uses: actions/upload-artifact@v4

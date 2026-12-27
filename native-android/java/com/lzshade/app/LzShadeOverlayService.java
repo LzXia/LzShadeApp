@@ -1,4 +1,4 @@
-package com.lzshade.app;
+package com.lzshade.panel;
 
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -39,10 +39,10 @@ import android.widget.Toast;
 import java.io.InputStream;
 
 public class LzShadeOverlayService extends Service {
-    public static final String ACTION_START_TRIGGER = "com.lzshade.app.START_TRIGGER";
-    public static final String ACTION_OPEN_PANEL = "com.lzshade.app.OPEN_PANEL";
-    public static final String ACTION_REFRESH = "com.lzshade.app.REFRESH";
-    public static final String ACTION_STOP = "com.lzshade.app.STOP";
+    public static final String ACTION_START_TRIGGER = "com.lzshade.panel.START_TRIGGER";
+    public static final String ACTION_OPEN_PANEL = "com.lzshade.panel.OPEN_PANEL";
+    public static final String ACTION_REFRESH = "com.lzshade.panel.REFRESH";
+    public static final String ACTION_STOP = "com.lzshade.panel.STOP";
 
     private static final String CHANNEL_ID = "lzshade_overlay_channel";
     private static final int NOTIFICATION_ID = 7021;

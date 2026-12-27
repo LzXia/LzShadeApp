@@ -1,4 +1,4 @@
-package com.lzshade.app;
+package com.lzshade.panel;
 
 import android.os.Bundle;
 import com.getcapacitor.BridgeActivity;

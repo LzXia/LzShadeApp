@@ -1,4 +1,4 @@
-package com.lzshade.app;
+package com.lzshade.panel;
 
 import android.app.NotificationManager;
 import android.content.Context;
@@ -6,7 +6,6 @@ import android.content.Intent;
 import android.net.Uri;
 import android.os.Build;
 import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.Base64;
 
 import com.getcapacitor.JSObject;
@@ -21,35 +20,6 @@ import java.io.FileOutputStream;
 @CapacitorPlugin(name = "LzShadeNative")
 public class LzShadePlugin extends Plugin {
 
-    private boolean isAccessibilityServiceEnabled(Context context) {
-        if (LzShadeAccessibilityService.isConnected()) return true;
-        try {
-            int enabled = Settings.Secure.getInt(
-                    context.getContentResolver(),
-                    Settings.Secure.ACCESSIBILITY_ENABLED,
-                    0
-            );
-            if (enabled != 1) return false;
-            String settingValue = Settings.Secure.getString(
-                    context.getContentResolver(),
-                    Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES
-            );
-            if (settingValue == null) return false;
-            String expected = context.getPackageName() + "/" + LzShadeAccessibilityService.class.getName();
-            String expectedShort = context.getPackageName() + "/.LzShadeAccessibilityService";
-            TextUtils.SimpleStringSplitter splitter = new TextUtils.SimpleStringSplitter(':');
-            splitter.setString(settingValue);
-            while (splitter.hasNext()) {
-                String svc = splitter.next();
-                if (svc.equalsIgnoreCase(expected) || svc.equalsIgnoreCase(expectedShort)) {
-                    return true;
-                }
-            }
-        } catch (Exception ignored) {
-        }
-        return false;
-    }
-
     @PluginMethod
     public void getPermissionStatus(PluginCall call) {
         Context ctx = getContext();
@@ -58,7 +28,7 @@ public class LzShadePlugin extends Plugin {
 
         JSObject ret = new JSObject();
         ret.put("overlay", Settings.canDrawOverlays(ctx));
-        ret.put("accessibility", isAccessibilityServiceEnabled(ctx));
+        ret.put("accessibility", false);
         ret.put("writeSettings", Settings.System.canWrite(ctx));
         ret.put("dnd", dnd);
         ret.put("serviceRunning", LzShadeOverlayService.isRunning());
