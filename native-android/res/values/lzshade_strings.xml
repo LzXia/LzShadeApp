@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lzshade_accessibility_desc">Permite activar el panel rápido personalizado LzShade sobre la pantalla y gestionar gestos de apertura.</string>
+</resources>

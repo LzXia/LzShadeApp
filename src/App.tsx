@@ -15,6 +15,7 @@ import {QuickPanelPreview} from './components/QuickPanelPreview';
 import {SavedAndGuide} from './components/SavedAndGuide';
 import {StyleEditor} from './components/StyleEditor';
 import {renderPanelToBlob} from './lib/exportImage';
+import {isNativeAndroid} from './lib/nativeOverlay';
 import {DEFAULT_WHATSAPP_WALLPAPER} from './lib/presets';
 import {
   cloneDefaultConfig,
@@ -498,6 +499,10 @@ export default function App() {
     }
     return (
       <SavedAndGuide
+        config={config}
+        mediaUrl={mediaUrl}
+        mediaIsVideo={mediaIsVideo}
+        onNotify={showToast}
         savedDesigns={savedDesigns}
         onSaveDesign={handleSaveDesign}
         onLoadDesign={handleLoadDesign}
@@ -632,6 +637,15 @@ export default function App() {
                 <ImageIcon className="w-4 h-4" />
                 <span>Cambiar fondo del panel</span>
               </button>
+              {isNativeAndroid() && (
+                <button
+                  type="button"
+                  onClick={() => setMobileTab('mas')}
+                  className="w-full max-w-[390px] flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-2xl bg-zinc-900 dark:bg-zinc-800 border border-red-500/50 text-white text-sm font-semibold transition-colors active:scale-[0.98]"
+                >
+                  <span>Activar sobre el panel real</span>
+                </button>
+              )}
               <div className="w-full max-w-[390px]">
                 <PWAInstallButton fullWidth />
               </div>

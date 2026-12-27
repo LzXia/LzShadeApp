@@ -8,10 +8,15 @@ import {
   Smartphone,
   Trash2,
 } from 'lucide-react';
-import {SavedDesign} from '../types/panel';
+import {PanelConfig, SavedDesign} from '../types/panel';
+import {NativeOverlayPanel} from './NativeOverlayPanel';
 import {PWAInstallButton} from './PWAInstallButton';
 
 interface SavedAndGuideProps {
+  config: PanelConfig;
+  mediaUrl: string | null;
+  mediaIsVideo: boolean;
+  onNotify: (msg: string) => void;
   savedDesigns: SavedDesign[];
   onSaveDesign: (name: string) => void;
   onLoadDesign: (design: SavedDesign) => void;
@@ -23,6 +28,10 @@ interface SavedAndGuideProps {
 }
 
 export function SavedAndGuide({
+  config,
+  mediaUrl,
+  mediaIsVideo,
+  onNotify,
   savedDesigns,
   onSaveDesign,
   onLoadDesign,
@@ -44,6 +53,14 @@ export function SavedAndGuide({
 
   return (
     <div className="space-y-6">
+      {/* Native Android overlay activation */}
+      <NativeOverlayPanel
+        config={config}
+        mediaUrl={mediaUrl}
+        mediaIsVideo={mediaIsVideo}
+        onNotify={onNotify}
+      />
+
       {/* Export / Share / Reset Actions */}
       <section className="space-y-3">
         <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-100">
