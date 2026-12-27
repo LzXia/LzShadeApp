@@ -9,6 +9,8 @@ export interface NativePermissionStatus {
   serviceRunning: boolean;
 }
 
+export type TriggerPosition = 'edge_right' | 'top_right' | 'top';
+
 interface LzShadeNativePluginInterface {
   getPermissionStatus(): Promise<NativePermissionStatus>;
   requestOverlayPermission(): Promise<void>;
@@ -20,6 +22,7 @@ interface LzShadeNativePluginInterface {
     clockColorHex: string;
     themeMode: string;
     tileShape: string;
+    triggerPos: TriggerPosition;
     panelOpacity: number;
     bgBase64?: string | null;
   }): Promise<void>;
@@ -82,7 +85,8 @@ function blobToJpegBase64(url: string): Promise<string | null> {
 export async function syncConfigToNative(
   config: PanelConfig,
   mediaUrl: string | null,
-  mediaIsVideo: boolean
+  mediaIsVideo: boolean,
+  triggerPos: TriggerPosition = 'edge_right'
 ): Promise<boolean> {
   const plugin = getNativePlugin();
   if (!plugin) return false;
@@ -110,6 +114,7 @@ export async function syncConfigToNative(
     clockColorHex: config.clockColor.startsWith('#') ? config.clockColor : '#ffffff',
     themeMode: config.themeMode,
     tileShape: config.tileShape,
+    triggerPos,
     panelOpacity: config.panelOpacity,
     bgBase64,
   });

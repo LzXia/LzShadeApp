@@ -12,6 +12,7 @@ public final class LzShadePrefs {
     public static final String KEY_PANEL_OPACITY = "panel_opacity";
     public static final String KEY_THEME_MODE = "theme_mode";
     public static final String KEY_TILE_SHAPE = "tile_shape";
+    public static final String KEY_TRIGGER_POS = "trigger_pos";
     public static final String KEY_BG_PATH = "bg_path";
     public static final String DEFAULT_ASSET_BG =
             "public/assets/aistudio/WhatsApp_Image_2026-12-26_at_9.19.58_PM_d7847cbb.jpeg";
@@ -44,6 +45,10 @@ public final class LzShadePrefs {
 
     public static String getTileShape(Context context) {
         return get(context).getString(KEY_TILE_SHAPE, "round");
+    }
+
+    public static String getTriggerPos(Context context) {
+        return get(context).getString(KEY_TRIGGER_POS, "edge_right");
     }
 
     public static int getPanelOpacity(Context context) {

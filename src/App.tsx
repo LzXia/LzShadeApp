@@ -51,7 +51,14 @@ export default function App() {
   const [mediaUrl, setMediaUrl] = useState<string | null>(null);
   const [mediaIsVideo, setMediaIsVideo] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
+  const [nativeAvailable, setNativeAvailable] = useState(() => isNativeAndroid());
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    setNativeAvailable(isNativeAndroid());
+    const t = window.setTimeout(() => setNativeAvailable(isNativeAndroid()), 300);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
   const toastTimerRef = useRef<number | null>(null);
@@ -637,13 +644,13 @@ export default function App() {
                 <ImageIcon className="w-4 h-4" />
                 <span>Cambiar fondo del panel</span>
               </button>
-              {isNativeAndroid() && (
+              {nativeAvailable && (
                 <button
                   type="button"
                   onClick={() => setMobileTab('mas')}
-                  className="w-full max-w-[390px] flex items-center justify-center gap-2 min-h-[46px] px-5 rounded-2xl bg-zinc-900 dark:bg-zinc-800 border border-red-500/50 text-white text-sm font-semibold transition-colors active:scale-[0.98]"
+                  className="w-full max-w-[390px] flex items-center justify-center gap-2 min-h-[48px] px-5 rounded-2xl bg-zinc-900 dark:bg-zinc-800 border border-red-500/60 text-white text-sm font-semibold transition-colors active:scale-[0.98]"
                 >
-                  <span>Activar sobre el panel real</span>
+                  <span>Activar fuera de la app</span>
                 </button>
               )}
               <div className="w-full max-w-[390px]">

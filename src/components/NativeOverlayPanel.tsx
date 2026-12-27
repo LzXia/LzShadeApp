@@ -13,6 +13,7 @@ import {
   isNativeAndroid,
   NativePermissionStatus,
   syncConfigToNative,
+  TriggerPosition,
 } from '../lib/nativeOverlay';
 import {PanelConfig} from '../types/panel';
 
@@ -38,6 +39,34 @@ export function NativeOverlayPanel({
     serviceRunning: false,
   });
   const [syncing, setSyncing] = useState(false);
+  const [triggerPos, setTriggerPos] = useState<TriggerPosition>(() => {
+    try {
+      const saved = localStorage.getItem('lzshade_trigger_pos');
+      if (saved === 'top' || saved === 'top_right' || saved === 'edge_right') return saved;
+    } catch {
+      // ignore
+    }
+    return 'edge_right';
+  });
+
+  const changeTriggerPos = async (next: TriggerPosition) => {
+    setTriggerPos(next);
+    try {
+      localStorage.setItem('lzshade_trigger_pos', next);
+    } catch {
+      // ignore
+    }
+    if (native) {
+      await syncConfigToNative(config, mediaUrl, mediaIsVideo, next);
+      onNotify(
+        next === 'edge_right'
+          ? 'Barra puesta en el borde derecho'
+          : next === 'top_right'
+            ? 'Barra puesta arriba a la derecha'
+            : 'Barra puesta arriba al centro'
+      );
+    }
+  };
 
   const refreshStatus = useCallback(async () => {
     const plugin = getNativePlugin();
@@ -65,7 +94,7 @@ export function NativeOverlayPanel({
   const handleSync = async () => {
     setSyncing(true);
     try {
-      const ok = await syncConfigToNative(config, mediaUrl, mediaIsVideo);
+      const ok = await syncConfigToNative(config, mediaUrl, mediaIsVideo, triggerPos);
       if (ok) onNotify('Diseño enviado al panel real del celular');
     } catch {
       onNotify('No se pudo sincronizar con el overlay');
@@ -87,9 +116,9 @@ export function NativeOverlayPanel({
           onNotify('Activa "Mostrar sobre otras apps" para LzShade');
           return;
         }
-        await syncConfigToNative(config, mediaUrl, mediaIsVideo);
+        await syncConfigToNative(config, mediaUrl, mediaIsVideo, triggerPos);
         await plugin.startOverlay();
-        onNotify('Panel LzShade activado encima de la pantalla');
+        onNotify('Barra LzShade activa fuera de la app');
       }
       window.setTimeout(refreshStatus, 450);
     } catch {
@@ -105,7 +134,7 @@ export function NativeOverlayPanel({
         await plugin.requestOverlayPermission();
         return;
       }
-      await syncConfigToNative(config, mediaUrl, mediaIsVideo);
+      await syncConfigToNative(config, mediaUrl, mediaIsVideo, triggerPos);
       await plugin.openOverlayNow();
       window.setTimeout(refreshStatus, 450);
     } catch {
@@ -189,6 +218,38 @@ export function NativeOverlayPanel({
       >
         {syncing ? 'Sincronizando...' : 'Aplicar este diseño al panel real'}
       </button>
+
+      {/* Position of floating pull bar outside the app */}
+      <div className="space-y-1.5">
+        <span className="text-[11px] font-medium text-zinc-600 dark:text-zinc-300">
+          Dónde aparece la barra fuera de la app
+        </span>
+        <div className="grid grid-cols-3 gap-1 p-1 rounded-xl bg-zinc-200/80 dark:bg-zinc-900 border border-zinc-300 dark:border-zinc-800">
+          {(
+            [
+              {id: 'edge_right', label: 'Borde der.'},
+              {id: 'top_right', label: 'Arriba der.'},
+              {id: 'top', label: 'Arriba'},
+            ] as const
+          ).map((opt) => (
+            <button
+              key={opt.id}
+              type="button"
+              onClick={() => changeTriggerPos(opt.id)}
+              className={`min-h-[34px] rounded-lg text-[11px] font-semibold transition-colors ${
+                triggerPos === opt.id
+                  ? 'bg-white dark:bg-zinc-800 text-zinc-900 dark:text-white shadow-sm'
+                  : 'text-zinc-600 dark:text-zinc-400'
+              }`}
+            >
+              {opt.label}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-zinc-500 dark:text-zinc-400">
+          Sal de la app y desliza o toca la barra de color para abrir LzShade sobre cualquier app.
+        </p>
+      </div>
 
       {/* Permission rows */}
       <div className="space-y-2 pt-1">

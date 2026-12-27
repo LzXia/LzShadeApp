@@ -84,6 +84,7 @@ public class LzShadePlugin extends Plugin {
         String clockColor = call.getString("clockColorHex", "#ffffff");
         String themeMode = call.getString("themeMode", "dark");
         String tileShape = call.getString("tileShape", "round");
+        String triggerPos = call.getString("triggerPos", "edge_right");
         Integer opacity = call.getInt("panelOpacity", 42);
         String bgBase64 = call.getString("bgBase64", null);
 
@@ -92,6 +93,7 @@ public class LzShadePlugin extends Plugin {
                 .putString(LzShadePrefs.KEY_CLOCK_COLOR, clockColor)
                 .putString(LzShadePrefs.KEY_THEME_MODE, themeMode)
                 .putString(LzShadePrefs.KEY_TILE_SHAPE, tileShape)
+                .putString(LzShadePrefs.KEY_TRIGGER_POS, triggerPos)
                 .putInt(LzShadePrefs.KEY_PANEL_OPACITY, opacity != null ? opacity : 42)
                 .apply();
 

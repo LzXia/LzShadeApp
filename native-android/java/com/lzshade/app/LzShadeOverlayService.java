@@ -91,12 +91,25 @@ public class LzShadeOverlayService extends Service {
 
         if (ACTION_OPEN_PANEL.equals(action)) {
             showPanelOverlay();
-        } else if (ACTION_REFRESH.equals(action) && panelView != null) {
-            removePanelOverlay();
-            showPanelOverlay();
+        } else if (ACTION_REFRESH.equals(action)) {
+            removeTriggerOverlay();
+            ensureTriggerOverlay();
+            if (panelView != null) {
+                removePanelOverlay();
+                showPanelOverlay();
+            }
         }
 
         return START_STICKY;
+    }
+
+    @Override
+    public void onTaskRemoved(Intent rootIntent) {
+        super.onTaskRemoved(rootIntent);
+        // Keep trigger overlay alive when user closes LzShade from Recents
+        if (LzShadePrefs.isEnabled(this) && Settings.canDrawOverlays(this)) {
+            ensureTriggerOverlay();
+        }
     }
 
     @Override
@@ -195,32 +208,90 @@ public class LzShadeOverlayService extends Service {
     private void ensureTriggerOverlay() {
         if (triggerView != null || windowManager == null) return;
 
+        String pos = LzShadePrefs.getTriggerPos(this);
+        int activeColor = parseColorSafe(LzShadePrefs.getActiveColor(this), Color.parseColor("#ef4444"));
+
         FrameLayout strip = new FrameLayout(this);
         strip.setBackgroundColor(Color.TRANSPARENT);
 
-        // Subtle pill indicator centered at the very top edge
         View bar = new View(this);
         GradientDrawable pill = new GradientDrawable();
-        pill.setColor(Color.argb(110, 239, 68, 68));
-        pill.setCornerRadius(dp(4));
+        pill.setColor(Color.argb(190, Color.red(activeColor), Color.green(activeColor), Color.blue(activeColor)));
+        pill.setCornerRadius(dp(6));
+        pill.setStroke(dp(1), Color.argb(110, 255, 255, 255));
         bar.setBackground(pill);
-        FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(72), dp(3));
-        barLp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-        barLp.topMargin = dp(2);
-        strip.addView(bar, barLp);
+
+        final boolean isSideEdge = "edge_right".equals(pos);
+        final WindowManager.LayoutParams lp;
+
+        if (isSideEdge) {
+            FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(5), dp(78));
+            barLp.gravity = Gravity.CENTER_VERTICAL | Gravity.END;
+            barLp.rightMargin = dp(2);
+            strip.addView(bar, barLp);
+
+            lp = new WindowManager.LayoutParams(
+                    dp(28),
+                    dp(120),
+                    overlayWindowType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+                    PixelFormat.TRANSLUCENT
+            );
+            lp.gravity = Gravity.TOP | Gravity.END;
+            lp.y = dp(180);
+        } else if ("top_right".equals(pos)) {
+            FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(68), dp(6));
+            barLp.gravity = Gravity.BOTTOM | Gravity.END;
+            barLp.rightMargin = dp(10);
+            barLp.bottomMargin = dp(4);
+            strip.addView(bar, barLp);
+
+            lp = new WindowManager.LayoutParams(
+                    dp(120),
+                    dp(34),
+                    overlayWindowType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT
+            );
+            lp.gravity = Gravity.TOP | Gravity.END;
+        } else {
+            FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(dp(86), dp(5));
+            barLp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+            barLp.bottomMargin = dp(4);
+            strip.addView(bar, barLp);
+
+            lp = new WindowManager.LayoutParams(
+                    dp(210),
+                    dp(34),
+                    overlayWindowType(),
+                    WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+                            | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
+                    PixelFormat.TRANSLUCENT
+            );
+            lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
+        }
 
         strip.setOnTouchListener(new View.OnTouchListener() {
+            private float startX = 0f;
             private float startY = 0f;
             private boolean triggered = false;
 
             @Override
             public boolean onTouch(View v, MotionEvent event) {
                 if (event.getAction() == MotionEvent.ACTION_DOWN) {
+                    startX = event.getRawX();
                     startY = event.getRawY();
                     triggered = false;
                     return true;
                 } else if (event.getAction() == MotionEvent.ACTION_MOVE && !triggered) {
-                    if (event.getRawY() - startY > dp(22)) {
+                    boolean swipeOpen = isSideEdge
+                            ? (startX - event.getRawX() > dp(18) || event.getRawY() - startY > dp(22))
+                            : (event.getRawY() - startY > dp(18));
+                    if (swipeOpen) {
                         triggered = true;
                         showPanelOverlay();
                     }
@@ -233,21 +304,11 @@ public class LzShadeOverlayService extends Service {
             }
         });
 
-        WindowManager.LayoutParams lp = new WindowManager.LayoutParams(
-                dp(180),
-                dp(26),
-                overlayWindowType(),
-                WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
-                        | WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS,
-                PixelFormat.TRANSLUCENT
-        );
-        lp.gravity = Gravity.TOP | Gravity.CENTER_HORIZONTAL;
-
         try {
             windowManager.addView(strip, lp);
             triggerView = strip;
-        } catch (Exception ignored) {
+        } catch (Exception e) {
+            Toast.makeText(this, "Activa 'Mostrar sobre otras apps' para LzShade", Toast.LENGTH_SHORT).show();
         }
     }
 
